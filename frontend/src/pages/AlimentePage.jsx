@@ -1,21 +1,33 @@
 import { useState, useEffect } from "react";
 import AlimentList from "../components/AlimentList.jsx";
 import FormularAliment from "../components/FormularAliment.jsx";
-import { fetchAlimente, createAliment, updateAliment, deleteAliment } from "../api.js"; 
+import {
+  fetchAlimente,
+  fetchCategorii,
+  createAliment,
+  updateAliment,
+  deleteAliment,
+} from "../api.js";
 import styles from "./AlimentePage.module.css";
 
 export default function AlimentePage() {
   const [alimente, setAlimente] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [arataFormular, setArataFormular] = useState(false);
 
   useEffect(() => {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchAlimente();
-        if (!ignore) setAlimente(data);
+        const [dataAlimente, dataCategorii] = await Promise.all([
+          fetchAlimente(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setAlimente(dataAlimente);
+          setCategorii(dataCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -23,18 +35,22 @@ export default function AlimentePage() {
       }
     }
     load();
-    return () => { ignore = true; };
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   async function handleAddAliment(nouAliment) {
-    const creat = await createAliment(nouAliment); 
-    setAlimente((prev) => [...prev, creat]);
+    const creat = await createAliment(nouAliment);
+    setAlimente((prev) => [creat, ...prev]);
   }
 
   async function handleToggle(id) {
     const alimentCurent = alimente.find((a) => a.id === id);
     try {
-      const actualizat = await updateAliment(id, { necesitaAprovizionare: !alimentCurent.necesitaAprovizionare });
+      const actualizat = await updateAliment(id, {
+        necesitaAprovizionare: !alimentCurent.necesitaAprovizionare,
+      });
       setAlimente((prev) => prev.map((a) => (a.id === id ? actualizat : a)));
     } catch (err) {
       setError(err.message);
@@ -57,7 +73,11 @@ export default function AlimentePage() {
       {/* Căsuța din STÂNGA: Adăugare aliment */}
       <section className="panel">
         <h2>Adaugă aliment</h2>
-        <FormularAliment onAdd={handleAddAliment} />
+        <FormularAliment
+          categorii={categorii}
+          onSubmit={handleAddAliment}
+          submitLabel="Adaugă"
+        />
       </section>
 
       {/* Căsuța din DREAPTA: Lista de alimente */}

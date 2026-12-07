@@ -1,71 +1,111 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaAliment } from "../validation.js";
 
 const router = Router();
 
-// Datele stau în memorie în Etapa 9 (în Etapa 10 se mută în MariaDB)
-let alimente = [
-  { id: 1, titlu: "Lapte", depozitare: "Frigider", necesitaAprovizionare: false, imagine: "" },
-  { id: 2, titlu: "Faina de grau", depozitare: "camara", necesitaAprovizionare: false, imagine: "" },
-  { id: 3, titlu: "Mazare congelata", depozitare: "congelator", necesitaAprovizionare: true, imagine: "" }
-];
+const DEMO_USER_ID = 1;
 
-let nextId = 4;
+const SELECT_ALIMENT = `
+  SELECT a.id, a.titlu, a.depozitare, a.necesitaAprovizionare, a.imagine,
+         a.categorie_id, c.nume AS categorie_nume, a.created_at
+  FROM alimente a
+  LEFT JOIN categorii c ON c.id = a.categorie_id
+`;
 
-function gasesteIndex(req, res) {
+
+function mapAliment(row) {
+  return { ...row, necesitaAprovizionare: Boolean(row.necesitaAprovizionare) };
+}
+
+async function getAliment(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_ALIMENT} WHERE a.id = ? AND a.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapAliment(rows[0]) : null;
+}
+
+async function loadAliment(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = alimente.findIndex((a) => a.id === id);
-  if (index === -1) {
+  const aliment = await getAliment(id, DEMO_USER_ID);
+  if (!aliment) {
     res.status(404).json({ error: "Alimentul nu există" });
-    return -1;
+    return null;
   }
-  return index;
+  return aliment;
 }
 
-// GET /alimente
-router.get("/", (req, res) => {
-  res.json(alimente);
+
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_ALIMENT} WHERE a.user_id = ? ORDER BY a.necesitaAprovizionare DESC, a.created_at DESC, a.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapAliment));
 });
 
-// GET /alimente/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(alimente[index]);
+
+router.get("/:id", async (req, res) => {
+  const aliment = await loadAliment(req, res);
+  if (aliment) res.json(aliment);
 });
 
-// POST /alimente
-router.post("/", (req, res) => {
+
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaAliment(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const aliment = { id: nextId++, ...date };
-  alimente.push(aliment);
-  res.status(201).json(aliment);
+
+  const [result] = await pool.query(
+    `INSERT INTO alimente (user_id, categorie_id, titlu, depozitare, necesitaAprovizionare, imagine)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [
+      DEMO_USER_ID,
+      date.categorie_id,
+      date.titlu,
+      date.depozitare,
+      date.necesitaAprovizionare,
+      date.imagine,
+    ]
+  );
+  res.status(201).json(await getAliment(result.insertId, DEMO_USER_ID));
 });
 
-// PATCH /alimente/:id
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const aliment = await loadAliment(req, res);
+  if (!aliment) return;
+
   const { erori, date } = valideazaAliment(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  alimente[index] = { ...alimente[index], ...date };
-  res.json(alimente[index]);
-});
 
-// DELETE /alimente/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  alimente.splice(index, 1);
+  const coloane = Object.keys(date);
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE alimente SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), aliment.id, DEMO_USER_ID]
+  );
+  res.json(await getAliment(aliment.id, DEMO_USER_ID));
+});
+router.delete("/:id", async (req, res) => {
+  const aliment = await loadAliment(req, res);
+  if (!aliment) return;
+
+  await pool.query("DELETE FROM alimente WHERE id = ? AND user_id = ?", [
+    aliment.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

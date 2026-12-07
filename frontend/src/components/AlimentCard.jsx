@@ -33,6 +33,24 @@ export default function AlimentCard({ aliment, onToggle, onDelete }) {
       <span className={`badge badge-${aliment.depozitare}`}>
         {ETICHETE_DEPOZITARE[aliment.depozitare]}
       </span>
+      <span className={`badge badge-${aliment.depozitare}`}>
+        {ETICHETE_DEPOZITARE[aliment.depozitare]}
+      </span>
+      {aliment.categorie_nume && (
+        <span
+          style={{
+            display: "inline-block",
+            marginLeft: "6px",
+            fontSize: "0.75rem",
+            padding: "2px 8px",
+            border: "1px solid rgba(255,255,255,0.6)",
+            borderRadius: "999px",
+            background: "rgba(0,0,0,0.4)"
+          }}
+        >
+          {aliment.categorie_nume}
+        </span>
+      )}
       <span className="status">
         {aliment.necesitaAprovizionare ? "Necesită aprov." : "Disponibil"}
       </span>

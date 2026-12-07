@@ -2,5 +2,6 @@
   "resource": "alimente",
   "title": "titlu",
   "done": "necesitaAprovizionare",
-  "sample": { "depozitare": "Frigider" }
+  "sample": { "depozitare": "Frigider", "categorie_id": 1 },
+  "categories": "categorii"
 }

@@ -35,3 +35,6 @@ export function deleteAliment(id) {
 export function fetchAliment(id) {
   return request(`/alimente/${id}`);
 }
+export function fetchCategorii() {
+  return request("/categorii");
+}
