@@ -160,7 +160,23 @@ In this stage, `json-server` was removed and replaced with a custom REST API ser
 | S9-R4 | React app works with json-server removed | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/package.json , https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/src/api.js | stop everything but backend |
 | S9-R5 | No CORS errors in the browser console | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/app.js |open console |
 | S9-R6 | README Stage 9 section + AI log| https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/README.md| read |
-| S9-R7 |Commit "Stage 9: ..." pushed | commit history |link to the commit |
+| S9-R7 |Commit "Stage 9: ..." pushed | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/commit/c4ee6be6c000ab4412c7c24f75d19bb280ef3f5a |link to the commit |
+
+## Stage 10 · Persistence and Full CRUD (MariaDB)
+
+In this stage, the **Gestiune Alimente** application data was migrated from server memory into a **MariaDB** relational database running in a Docker container, while completing full CRUD operations (create, read with `LEFT JOIN`, full update, toggle, and delete) across both the backend API and the React frontend.
+
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S10-R1 |Three tables with primary and foreign keys (users, categorii, alimente) |https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/database/schema.sql|read|
+| S10-R2 | Data survives server and container restart|https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/docker-compose.yml | restart, refresh |
+| S10-R3 | List shows the category name via LEFT JOIN|https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/routes/alimente.js|open the list |
+| S10-R4 | Add, edit, toggle, delete from the UI | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/src/pages/AlimentDetaliuPage.jsx , https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/src/pages/AlimentePage.jsx| try each |
+| S10-R5 | No SQL built from client values (all queries use ? placeholders) | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/routes/alimente.js|search for "${" in queries |
+| S10-R6 | .env not on GitHub, app user is not root (alimente_user)|https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/.gitignore , https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/.env.example, https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/.env.example| repo file list |
+| S10-R7 |compose up starts the DB, down -v resets it| https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/docker-compose.yml |run both |
+| S10-R8 |README Stage 10 section + AI log| https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/README.md |read |
+| S10-R9 |Commit "Stage 10: ..." pushed |https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/commit/b0c579d5282ce3fbe8016ef649967925e4df5fa4  |link to the commit |
 
 
 ## AI usage
@@ -183,3 +199,5 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [] Stage 11: authentication with JWT
