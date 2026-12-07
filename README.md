@@ -147,6 +147,21 @@ Three pages behind React Router: the list, a detail page at `/alimente/:id`, and
 | S8-R7 | README Stage 8 section + AI log | `README.md`, `ai-log/etapa-08.md` | read |
 | S8-R8 | commit "Stage 8" pushed | [link către commit-ul Stage 8] | commit history |
 
+## Stage 9 · Custom Backend in Node.js and Express
+
+In this stage, `json-server` was removed and replaced with a custom REST API server built with **Node.js** and **Express** on port `3001`, featuring strict server-side data validation (`validation.js`), separation of the application configuration (`app.js`) from server startup (`server.js`), and CORS configuration for the React application.
+
+### Stage 9 Checklist
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 |https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/package.json , https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/server.js | run it, open /health|
+| S9-R2 | All five routes answer with the right codes (GET, GET /:id, POST, PATCH /:id, DELETE /:id) | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/routes/alimente.js | curl commands from README |
+| S9-R3 | Invalid data returns 400 with a clear { error: "..." } message | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/validation.js| POST with empty title |
+| S9-R4 | React app works with json-server removed | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/package.json , https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/src/api.js | stop everything but backend |
+| S9-R5 | No CORS errors in the browser console | https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/app.js |open console |
+| S9-R6 | README Stage 9 section + AI log| https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/README.md| read |
+| S9-R7 |Commit "Stage 9: ..." pushed | commit history |link to the commit |
+
 
 ## AI usage
 | Tool          | Used for                                               |
@@ -167,4 +182,4 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [ ] Stage 9: own backend with Express
+- [x] Stage 9: own backend with Express
