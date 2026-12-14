@@ -177,7 +177,42 @@ In this stage, the **Gestiune Alimente** application data was migrated from serv
 | S10-R7 |compose up starts the DB, down -v resets it| https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/docker-compose.yml |run both |
 | S10-R8 |README Stage 10 section + AI log| https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/README.md |read |
 | S10-R9 |Commit "Stage 10: ..." pushed |https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/commit/b0c579d5282ce3fbe8016ef649967925e4df5fa4  |link to the commit |
+## Stage 11: authentication
 
+Register and login with hashed passwords (`bcryptjs`) and JWT (`jsonwebtoken`). Every food item belongs to a user, and the user id always comes from the verified token (`req.user.id`), never from the request body. Demo accounts: `ana@restaurant.local` and `bogdan@restaurant.local`, password `parola123`.
+
+### Stage 11 Verification Table
+
+| ID | Requirement | Where | How to check |
+| :--- | :--- | :--- | :--- |
+| **S11-R1** | Register creates an account; password stored only as a bcrypt hash | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/routes/auth.js` | `SELECT parola_hash FROM users` |
+| **S11-R2** | Wrong login returns `401` with a message that does not say what was wrong | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/routes/auth.js` | wrong password, unknown email |
+| **S11-R3** | Protected route returns `401` without token | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/app.js`, `backend/src/middleware/auth.js` | curl without header |
+| **S11-R4** | Two users see different lists | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/routes/alimente.js` (`req.user.id`) | log in as Ana, then Bogdan |
+| **S11-R5** | Another user's item gives `404` on read, update and delete | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/routes/alimente.js` (`loadAliment`) | curl with Ana's token on Bogdan's id |
+| **S11-R6** | `user_id` comes only from `req.user.id` | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/src/routes/alimente.js` | search for `DEMO_USER_ID`, `req.body.user_id` |
+| **S11-R7** | Refresh keeps the session, logout closes it | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/src/auth/AuthContext.jsx | refresh, then Ieșire |
+| **S11-R8** | README Stage 11 section + AI log | `README.md`, `ai-log/etapa-11.md` | read |
+| **S11-R9** | Commit `"Stage 11: ..."` pushed | commit history | link to the commit |
+
+## Stage 12: Docker Compose
+
+The whole app runs with one command: `nginx` serves the built React frontend, Node/Express runs the API, and MariaDB keeps the data in a persistent volume (`cp .env.example .env` && `docker compose up --build`).
+
+App: `http://localhost:8080` · API: `http://localhost:3001`
+
+### Stage 12 Verification Table
+
+| ID | Requirement | Where | How to check |
+| :--- | :--- | :--- | :--- |
+| **S12-R1** | On a clean clone, `compose up --build` starts all three services | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/docker-compose.yml`, `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/backend/Dockerfile`, `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/Dockerfile` | clone, `cp .env.example .env`, up |
+| **S12-R2** | App opens on 8080 and login works | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/docker-compose.yml` (`CORS_ORIGIN`, `VITE_API_URL`) | open `localhost:8080` |
+| **S12-R3** | Refresh on a detail page is not a 404 | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/frontend/nginx.conf` (`try_files`) | refresh `/alimente/2` |
+| **S12-R4** | Data survives `compose down` + `up` | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/docker-compose.yml` (`db_data`) | down, up, check |
+| **S12-R5** | `.env.example` in the repo, `.env` not | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/.env.example`, `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/blob/main/.gitignore` | repo file list |
+| **S12-R6** | `package-lock.json` committed for both projects | `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/tree/main/backend`, `https://github.com/Isbyn/Sistem-de-gestiune-a-alimentelor-unui-restaurant/tree/main/frontend` | repo file list |
+| **S12-R7** | README Stage 12 section + AI log | `README.md`, `ai-log/etapa-12.md` | read |
+| **S12-R8** | Commit `"Stage 12: ..."` pushed | commit history | link to the commit |
 
 ## AI usage
 | Tool          | Used for                                               |
@@ -200,4 +235,5 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [x] Stage 12
