@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import alimenteRouter from "./routes/alimente.js";
 import categoriiRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -12,7 +14,8 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/alimente", alimenteRouter);
+app.use("/auth", authRouter);
+app.use("/alimente", requireAuth, alimenteRouter);
 app.use("/categorii", categoriiRouter);
 
 app.use((req, res) => {
@@ -20,7 +23,6 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-
   if (err.code === "ER_NO_REFERENCED_ROW_2") {
     return res.status(400).json({ error: "Categoria nu există" });
   }

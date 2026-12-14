@@ -39,12 +39,23 @@ CREATE TABLE alimente (
   INDEX idx_alimente_user (user_id)
 );
 
-INSERT INTO categorii (nume) VALUES ('Lactate'), ('Legume și fructe'), ('Conserve și paste');
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@alimente.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@restaurant.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+  (2, 'Bogdan Demo', 'bogdan@restaurant.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
+INSERT INTO categorii (id, nume) VALUES
+  (1, 'Lactate'),
+  (2, 'Legume și fructe'),
+  (3, 'Conserve și paste'),
+  (4, 'Carne și pește');
+
+-- Alimente diferite pentru fiecare utilizator, ca separarea datelor să se vadă
 INSERT INTO alimente (user_id, categorie_id, titlu, depozitare, necesitaAprovizionare, imagine) VALUES
-(1, 1, 'Lapte 3.5%', 'Frigider', FALSE, ''),
-(1, 2, 'Roșii cherry', 'Frigider', TRUE, ''),
-(1, 3, 'Paste integrale', 'camara', FALSE, ''),
-(1, NULL, 'Mazăre congelată', 'congelator', TRUE, '');
+  (1, 1, 'Lapte 3.5%', 'Frigider', FALSE, ''),
+  (1, 2, 'Roșii cherry', 'Frigider', TRUE, ''),
+  (1, 3, 'Paste integrale', 'camara', FALSE, ''),
+  (2, NULL, 'Mazăre congelată', 'congelator', TRUE, ''),
+  (2, 4, 'Piept de pui', 'Frigider', FALSE, '');

@@ -4,7 +4,7 @@ import { parseId, valideazaAliment } from "../validation.js";
 
 const router = Router();
 
-const DEMO_USER_ID = 1;
+// Regula de proprietate: fiecare interogare filtrează după req.user.id (din token)
 
 const SELECT_ALIMENT = `
   SELECT a.id, a.titlu, a.depozitare, a.necesitaAprovizionare, a.imagine,
@@ -12,7 +12,6 @@ const SELECT_ALIMENT = `
   FROM alimente a
   LEFT JOIN categorii c ON c.id = a.categorie_id
 `;
-
 
 function mapAliment(row) {
   return { ...row, necesitaAprovizionare: Boolean(row.necesitaAprovizionare) };
@@ -32,7 +31,7 @@ async function loadAliment(req, res) {
     res.status(400).json({ error: "Id invalid" });
     return null;
   }
-  const aliment = await getAliment(id, DEMO_USER_ID);
+  const aliment = await getAliment(id, req.user.id);
   if (!aliment) {
     res.status(404).json({ error: "Alimentul nu există" });
     return null;
@@ -40,21 +39,18 @@ async function loadAliment(req, res) {
   return aliment;
 }
 
-
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_ALIMENT} WHERE a.user_id = ? ORDER BY a.necesitaAprovizionare DESC, a.created_at DESC, a.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapAliment));
 });
-
 
 router.get("/:id", async (req, res) => {
   const aliment = await loadAliment(req, res);
   if (aliment) res.json(aliment);
 });
-
 
 router.post("/", async (req, res) => {
   const { erori, date } = valideazaAliment(req.body ?? {});
@@ -66,7 +62,7 @@ router.post("/", async (req, res) => {
     `INSERT INTO alimente (user_id, categorie_id, titlu, depozitare, necesitaAprovizionare, imagine)
      VALUES (?, ?, ?, ?, ?, ?)`,
     [
-      DEMO_USER_ID,
+      req.user.id,
       date.categorie_id,
       date.titlu,
       date.depozitare,
@@ -74,7 +70,7 @@ router.post("/", async (req, res) => {
       date.imagine,
     ]
   );
-  res.status(201).json(await getAliment(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getAliment(result.insertId, req.user.id));
 });
 
 router.patch("/:id", async (req, res) => {
@@ -94,17 +90,18 @@ router.patch("/:id", async (req, res) => {
   const set = coloane.map((col) => `${col} = ?`).join(", ");
   await pool.query(
     `UPDATE alimente SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => date[col]), aliment.id, DEMO_USER_ID]
+    [...coloane.map((col) => date[col]), aliment.id, req.user.id]
   );
-  res.json(await getAliment(aliment.id, DEMO_USER_ID));
+  res.json(await getAliment(aliment.id, req.user.id));
 });
+
 router.delete("/:id", async (req, res) => {
   const aliment = await loadAliment(req, res);
   if (!aliment) return;
 
   await pool.query("DELETE FROM alimente WHERE id = ? AND user_id = ?", [
     aliment.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });
